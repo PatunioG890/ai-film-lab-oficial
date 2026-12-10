@@ -1,4 +1,156 @@
+
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AI FILM LAB — Administración</title><link rel="stylesheet" href="styles.css"><style>
-body{min-height:100vh;background:#0b0c10}.admin-wrap{max-width:900px;margin:70px auto;padding:24px}.admin-box{background:#15161b;border:1px solid #303139;padding:30px;margin-top:25px}.admin-box h1{font:700 38px "Space Grotesk"}.admin-box p{color:#aeb0b7;line-height:1.7;font-size:13px}.admin-box label{display:block;font-size:11px;letter-spacing:.1em;margin:18px 0 8px}.admin-box input{width:100%;background:#090a0d;color:#fff;border:1px solid #444650;padding:13px;font:14px "DM Sans"}.admin-box button{margin-top:18px;border:0;cursor:pointer}.warning{border-left:3px solid #d83b40;padding:12px 15px;background:#211719;color:#e5bfc0;font-size:11px;line-height:1.7}.back{color:#aaa;font-size:11px}.admin-box .button{display:inline-flex}.disabled-field{opacity:.45}
-</style></head><body><div class="admin-wrap"><a class="back" href="index.html">← VOLVER AL SITIO</a><div class="admin-box"><p class="eyebrow">AI FILM LAB 2027 / CONTROL CENTER</p><h1>ADMINISTRACIÓN</h1><div class="warning">Esta es una maqueta visual del acceso administrativo. No introduzcas contraseñas reales. La autenticación y la edición de contenido deben conectarse a un backend seguro (por ejemplo, Supabase Auth + políticas RLS) antes de publicar.</div><p>El panel definitivo permitirá administrar las ediciones, fechas, inversión, enlace de pago, cupo, convocatoria, contenido, herramientas y galería.</p><label>USUARIO ADMINISTRADOR (DEMO)</label><input placeholder="Se configurará con autenticación segura" disabled><label>CONTRASEÑA (DEMO)</label><input placeholder="No disponible en esta maqueta" disabled><button class="button button-primary" disabled>ACCESO ADMINISTRATIVO — PRÓXIMA IMPLEMENTACIÓN</button></div></div></body></html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI FILM LAB — Administración</title>
+<link rel="stylesheet" href="styles.css">
+
+<style>
+body{min-height:100vh;background:#0b0c10}
+.admin-wrap{max-width:980px;margin:55px auto;padding:24px}
+.admin-box{background:#15161b;border:1px solid #303139;padding:28px;margin-top:22px}
+.admin-box h1{font:700 36px "Space Grotesk";margin:8px 0 14px}
+.admin-box h2{font:700 20px "Space Grotesk"}
+.admin-box p{color:#aeb0b7;line-height:1.7;font-size:13px}
+.admin-box label{display:block;font-size:11px;letter-spacing:.1em;margin:16px 0 7px}
+.admin-box input,.admin-box textarea,.admin-box select{
+width:100%;box-sizing:border-box;background:#090a0d;color:#fff;
+border:1px solid #444650;padding:12px;font:14px "DM Sans"
+}
+.admin-box textarea{min-height:90px;resize:vertical}
+.admin-box button{margin-top:18px;border:0;cursor:pointer}
+.warning{border-left:3px solid #d83b40;padding:12px 15px;background:#211719;color:#e5bfc0;font-size:11px;line-height:1.7}
+.back{color:#aaa;font-size:11px}
+.admin-box .button{display:inline-flex}
+.hidden{display:none!important}
+.admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+.actions{display:flex;gap:12px;flex-wrap:wrap}
+.secondary{background:transparent!important;color:#eee;border:1px solid #555!important;padding:12px 18px}
+@media(max-width:650px){
+.admin-wrap{margin:20px auto;padding:14px}
+.admin-box{padding:20px}
+.admin-grid{grid-template-columns:1fr}
+.admin-box h1{font-size:29px}
+}
+</style>
+</head>
+
+<body>
+<div class="admin-wrap">
+
+<a class="back" href="index.html">← VOLVER AL SITIO</a>
+
+<section class="admin-box" id="login-panel">
+<p class="eyebrow">AI FILM LAB / CONTROL CENTER</p>
+<h1>ADMINISTRACIÓN</h1>
+<p>Acceso exclusivo para cuentas autorizadas por AI FILM LAB.</p>
+
+<div class="warning">
+No existe registro público de administradores.
+Inicia sesión con la cuenta que fue autorizada desde Supabase.
+</div>
+
+<form id="login-form">
+<label for="email">CORREO ADMINISTRADOR</label>
+<input id="email" type="email" autocomplete="username" required>
+
+<label for="password">CONTRASEÑA</label>
+<input id="password" type="password" autocomplete="current-password" required>
+
+<div class="actions">
+<button class="button button-primary" type="submit">INICIAR SESIÓN ↗</button>
+</div>
+</form>
+
+<p id="login-message" role="status" aria-live="polite"></p>
+</section>
+
+<section class="admin-box hidden" id="dashboard">
+
+<div class="actions" style="justify-content:space-between;align-items:center">
+<div>
+<p class="eyebrow">CONTROL CENTER / 2027</p>
+<h1>Panel de administración</h1>
+<p id="admin-identity"></p>
+</div>
+<button id="logout-button" class="secondary" type="button">CERRAR SESIÓN</button>
+</div>
+
+<div class="warning">
+Los cambios se guardan directamente en Supabase.
+Publicar una edición hará visibles sus datos públicos en la página principal.
+</div>
+
+<form id="edition-form">
+<h2>Edición 2027</h2>
+
+<div class="admin-grid">
+<div>
+<label for="edition-name">NOMBRE</label>
+<input id="edition-name" required>
+</div>
+
+<div>
+<label for="edition-status">ESTADO DE PUBLICACIÓN</label>
+<select id="edition-status">
+<option value="draft">Borrador (no público)</option>
+<option value="published">Publicado (visible)</option>
+<option value="archived">Archivado</option>
+</select>
+</div>
+
+<div>
+<label for="price">PRECIO ACTUAL (MXN)</label>
+<input id="price" type="number" min="0" step="1" required>
+</div>
+
+<div>
+<label for="original-price">PRECIO ORIGINAL (MXN)</label>
+<input id="original-price" type="number" min="0" step="1" required>
+</div>
+
+<div>
+<label for="start-date">FECHA DE INICIO</label>
+<input id="start-date" type="date">
+</div>
+
+<div>
+<label for="end-date">FECHA DE FIN</label>
+<input id="end-date" type="date">
+</div>
+
+<div>
+<label for="capacity">CUPO MÁXIMO</label>
+<input id="capacity" type="number" min="1" max="100" required>
+</div>
+
+<div>
+<label for="confirmed">PARTICIPANTES CONFIRMADOS</label>
+<input id="confirmed" type="number" min="0" max="100" required>
+</div>
+</div>
+
+<label for="schedule">HORARIO / CALENDARIO</label>
+<textarea id="schedule"></textarea>
+
+<label for="payment-url">ENLACE DE PAGO (OPCIONAL)</label>
+<input id="payment-url" type="url" placeholder="https://...">
+
+<label for="description">DESCRIPCIÓN</label>
+<textarea id="description"></textarea>
+
+<div class="actions">
+<button class="button button-primary" type="submit">GUARDAR CAMBIOS</button>
+</div>
+</form>
+
+<p id="dashboard-message" role="status" aria-live="polite"></p>
+</section>
+
+</div>
+
+<script type="module" src="admin.js"></script>
+</body>
+</html>
